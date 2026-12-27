@@ -138,8 +138,6 @@ def compare_models(cv_results: dict[str, dict]) -> pd.DataFrame:
 
 
 def evaluate_on_test(final_model: Pipeline, X_test, y_test) -> dict:
-    # y_test, y_pred đều là string ("Distinction"/"Pass"/"Fail"/"Withdrawn") —
-    # KHÔNG cần LabelEncoder, LogReg/RandomForest nhận nhãn string trực tiếp.
     y_pred = final_model.predict(X_test)
 
     report = classification_report(y_test, y_pred, output_dict=True, zero_division=0)
@@ -166,7 +164,6 @@ def compute_feature_importance(final_model: Pipeline) -> pd.DataFrame:
     if hasattr(clf, "feature_importances_"):
         importances = clf.feature_importances_
     elif hasattr(clf, "coef_"):
-        # Đối với LogReg multiclass: lấy độ lớn trung bình của hệ số tuyệt đối
         importances = np.mean(np.abs(clf.coef_), axis=0)
     else:
         importances = np.zeros(len(feature_names))
@@ -219,13 +216,6 @@ def save_artifacts(
 
 def train_for_cutoff(cutoff_name: str, cutoff_day: int):
     print(f"\n{'=' * 60}\nHUẤN LUYỆN CHO {cutoff_name} (ngày {cutoff_day})\n{'=' * 60}")
-
-    # y_train/y_test giữ NGUYÊN dạng string ("Distinction"/"Pass"/"Fail"/
-    # "Withdrawn") — KHÔNG dùng LabelEncoder. LogisticRegression/RandomForest
-    # nhận nhãn string trực tiếp; LabelEncoder chỉ cần thiết khi còn dùng
-    # XGBoost (đã bỏ theo góp ý giảng viên) — giữ lại sẽ gây lệch mapping
-    # giữa (a) thứ tự alphabet mà LabelEncoder tự chọn và (b) thứ tự trong
-    # CLASSES mà predict.py giả định, dẫn tới lấy sai cột xác suất Fail/Withdrawn.
     X_train, y_train, X_test, y_test, meta_train, _ = build_dataset(cutoff_name)
     groups_train = meta_train["id_student"]
 

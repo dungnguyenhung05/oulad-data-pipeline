@@ -80,10 +80,6 @@ def predict_all() -> pd.DataFrame:
 
 
 def get_student_profile(cutoff_name: str, id_student: int, code_module: str, code_presentation: str) -> pd.DataFrame:
-    """
-    Trích xuất đóng góp đặc trưng (Feature Impact) của sinh viên dựa trên
-    Feature Importance tổng hợp từ mô hình (thay thế SHAP).
-    """
     pipeline, metadata = load_model_bundle(cutoff_name)
     df = load_gold(cutoff_name)
 
